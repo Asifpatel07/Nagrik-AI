@@ -1,7 +1,7 @@
 import { howItWorks } from "../../utils/howItWorksData";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-
+// import SectionHeader from "../common/SectionHeader";
 const HowItWorks = () => {
   return (
     <section className="py-24 bg-white">
@@ -29,6 +29,16 @@ const HowItWorks = () => {
             Nagrik AI makes government procedures simple, saving you time,
             confusion, and unnecessary office visits.
           </p>
+          {/* <SectionHeader
+
+            align="center"
+
+            title="How It Works"
+
+            subtitle="Nagrik AI makes government procedures simple, saving you time,
+            confusion, and unnecessary office visits."
+
+          /> */}
         </motion.div>
 
         {/* Steps */}

@@ -1,31 +1,36 @@
 import clsx from "clsx";
 
-const InfoItem = ({ icon: Icon, label, value }) => {
+const InfoItem = ({
+  icon: Icon,
+  label,
+  value,
+  className = "",
+}) => {
   return (
-    <div className="flex items-start gap-3 p-4 rounded-2xl bg-slate-50">
-
-      <div className="w-10 h-10 rounded-xl bg-white shadow flex items-center justify-center hover:shadow-md hover:-translate-y-1 transition-all">
-
-        <Icon size={18} className="text-[#1E3A8A]" />
-
+    <div
+      className={clsx(
+        "group flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200 hover:border-blue-200 hover:bg-white hover:shadow-md",
+        className
+      )}
+    >
+      {/* Icon */}
+      <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-white shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md">
+        <Icon
+          size={20}
+          className="text-[#1E3A8A]"
+        />
       </div>
 
-      <div>
-
-        <p className="text-xs uppercase tracking-wide text-slate-500">
-
+      {/* Content */}
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-medium uppercase tracking-wider text-slate-500">
           {label}
-
         </p>
 
-        <p className="font-semibold text-slate-800 mt-1">
-
+        <p className="mt-1 break-words text-base font-semibold leading-6 text-slate-900">
           {value}
-
         </p>
-
       </div>
-
     </div>
   );
 };

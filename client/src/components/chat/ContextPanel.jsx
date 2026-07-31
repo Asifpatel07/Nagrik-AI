@@ -1,125 +1,137 @@
+import clsx from "clsx";
 import {
-    Building2,
-    Clock3,
-    IndianRupee,
-    FileText
+  BadgeCheck,
+  Building2,
+  Clock3,
+  FileText,
+  IndianRupee,
+  ShieldCheck,
 } from "lucide-react";
 
 import InfoItem from "./InfoItem";
 import OfficialWebsiteCard from "./OfficialWebsiteCard";
-import clsx from "clsx";
+import Badge from "../common/Badge";
+import Card from "../common/Card";
 
 const service = {
+  name: "Income Certificate",
+  department: "Revenue Department",
+  office: "Tehsil Office",
+  fee: "₹20",
+  timeline: "7–15 Working Days",
+  documents: 4,
+  website: "https://aaplesarkar.mahaonline.gov.in",
+};
 
-    name:"Income Certificate",
-
-    department:"Revenue Department",
-
-    office:"Tehsil Office",
-
-    fee:"₹20",
-
-    timeline:"7-15 Working Days",
-
-    documents:4,
-
-    website:"https://aaplesarkar.mahaonline.gov.in"
-
-}
 const ContextPanel = ({ compact = false }) => {
-
-  return(
-
-    <div className={clsx(compact ? "p-0" : "h-full overflow-y-auto p-6")}>
-
+  return (
+    <div
+      className={clsx(
+        compact ? "p-0" : "h-full overflow-y-auto p-6"
+      )}
+    >
       <div className="sticky top-6">
 
-        <div className="bg-white rounded-3xl shadow-sm border p-6">
+        <Card>
 
-          <div className="mb-6">
+          {/* Header */}
+          <Card.Header className="p-6 mb-0">
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
 
-              Verified
+            <Badge
+                variant="success"
+                icon={<ShieldCheck size={14} />}
+            >
+                Verified Government Information
+            </Badge>
+
+
+            <h2 className="mt-5 text-2xl font-bold text-slate-900">
+              {service.name}
+            </h2>
+
+            <p className="mt-2 text-sm text-slate-500">
+              {service.department}
+            </p>
+
+          </Card.Header>
+
+          {/* Summary */}
+          <div className="p-6">
+
+            <div className="flex items-center gap-2 mb-5">
+
+              <BadgeCheck
+                size={18}
+                className="text-[#1E3A8A]"
+              />
+
+              <h3 className="font-semibold text-slate-900">
+                Service Summary
+              </h3>
 
             </div>
 
-            <h2 className="text-2xl font-bold mt-2">
+            <div className="space-y-5">
 
-              {service.name}
+              <InfoItem
+                icon={Building2}
+                label="Office"
+                value={service.office}
+              />
 
-            </h2>
+              <InfoItem
+                icon={IndianRupee}
+                label="Application Fee"
+                value={service.fee}
+              />
 
-            <p className="text-sm text-slate-500 mt-1">
+              <InfoItem
+                icon={Clock3}
+                label="Processing Time"
+                value={service.timeline}
+              />
 
-              {service.department}
+              <InfoItem
+                icon={FileText}
+                label="Required Documents"
+                value={`${service.documents} Documents`}
+              />
 
-            </p>
+            </div>
 
-          </div>
+            {/* Official Website */}
 
-          <div className="space-y-4">
+            <div className="mt-8">
 
-            <InfoItem
+              <OfficialWebsiteCard
+                website={service.website}
+              />
 
-              icon={Building2}
+            </div>
 
-              label="Office"
+            {/* Disclaimer */}
 
-              value={service.office}
+            <div className="mt-8 rounded-2xl bg-amber-50 border border-amber-200 p-4">
 
-            />
-            
-            💰
-            <InfoItem
-              icon={IndianRupee}
+              <p className="text-sm leading-6 text-amber-800">
 
-              label="Fee"
+                Information shown here is summarized from official
+                government sources. Rules, fees, and timelines may
+                change over time. Please verify important details on
+                the official government website before applying.
 
-              value={service.fee}
+              </p>
 
-            />
-
-            <InfoItem
-
-              icon={Clock3}
-
-              label="Timeline"
-
-              value={service.timeline}
-
-            />
-
-            <InfoItem
-
-              icon={FileText}
-
-              label="Documents"
-
-              value={`${service.documents} Required`}
-
-            />
+            </div>
 
           </div>
 
-          <div className="mt-6">
-
-            <OfficialWebsiteCard
-
-              website={service.website}
-
-            />
-
-          </div>
-
-        </div>
+        </Card>
 
       </div>
-
     </div>
-
-  )
-
-}
+  );
+};
 
 export default ContextPanel;

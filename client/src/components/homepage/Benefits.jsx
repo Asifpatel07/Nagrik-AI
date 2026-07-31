@@ -1,5 +1,6 @@
 import { benefitsData } from "../../utils/benefitsData";
 import { motion } from "framer-motion";
+import SectionHeader from "../common/SectionHeader";
 
 const Benefits = () => {
   return (
@@ -16,6 +17,7 @@ const Benefits = () => {
             transition={{ duration: 0.5 }}
             className="text-center"
             >
+                
             <span className="uppercase tracking-widest font-semibold text-[#FF9933]">
                 Why Choose Nagrik AI
             </span>

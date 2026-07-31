@@ -1,78 +1,120 @@
-import { Bot } from "lucide-react";
+import {
+  Bot,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+
 import SuggestedQuestions from "./SuggestedQuestions";
 import { useChat } from "../../hooks/useChat";
 
 const EmptyChat = () => {
+  const { sendMessage } = useChat();
 
-const{
+  const hour = new Date().getHours();
 
-sendMessage
+  const greeting =
+    hour < 12
+      ? "Good Morning"
+      : hour < 18
+      ? "Good Afternoon"
+      : "Good Evening";
 
-}=useChat();
+  return (
+    <div className="flex-1 flex items-center justify-center px-5 py-10">
 
-const hour = new Date().getHours();
+      <div className="w-full max-w-5xl text-center">
 
-const greeting = hour < 12
-? "Good Morning"
-: hour < 18
-? "Good Afternoon"
-: "Good Evening";
-return(
+        {/* Logo */}
+        <div className="w-24 h-24 rounded-full bg-blue-100 mx-auto flex items-center justify-center shadow-sm">
 
-<div className="flex-1 flex items-center justify-center px-6">
+          <Bot
+            size={46}
+            className="text-[#1E3A8A]"
+          />
 
-<div className="text-center w-full max-w-4xl">
+        </div>
 
-<div className="w-20 h-20 rounded-full bg-blue-100 mx-auto flex items-center justify-center">
+        {/* Badge */}
 
-<Bot
+        <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-2">
 
-size={40}
+          <ShieldCheck
+            size={16}
+            className="text-green-700"
+          />
 
-className="text-[#1E3A8A]"
+          <span className="text-sm font-semibold text-green-700">
+            Verified Government Information
+          </span>
 
-/>
+        </div>
 
-</div>
+        {/* Heading */}
 
-<h1 className="mt-8 text-4xl font-bold">
+        <h1 className="mt-8 text-4xl md:text-5xl font-bold tracking-tight text-slate-900">
 
-Hi, {greeting} I'm Nagrik AI 👋
+          {greeting},
 
-</h1>
+          <br />
 
-<p className="mt-4 text-slate-500 leading-8 max-w-2xl mx-auto">
+          I'm <span className="text-[#1E3A8A]">Nagrik AI</span>
 
-Ask me about
+        </h1>
 
-certificates,
+        {/* Description */}
 
-documents,
+        <p className="mt-6 text-lg leading-8 text-slate-600 max-w-3xl mx-auto">
 
-fees,
+          Get verified guidance for government services including
+          certificates, documents, application process, fees,
+          timelines, offices, and official portals —
+          all in one place.
 
-timelines,
+        </p>
 
-government schemes,
+        {/* Trust Box */}
 
-government offices,
+        <div className="mt-8 mx-auto max-w-2xl rounded-2xl border border-blue-100 bg-blue-50 px-6 py-5">
 
-or any government service.
+          <div className="flex items-center justify-center gap-2">
 
-</p>
+            <Sparkles
+              size={18}
+              className="text-[#1E3A8A]"
+            />
 
-<SuggestedQuestions
+            <p className="font-semibold text-[#1E3A8A]">
 
-onSelect={sendMessage}
+              Ask anything about Government Services
 
-/>
+            </p>
 
-</div>
+          </div>
 
-</div>
+          <p className="mt-2 text-sm text-slate-600 leading-6">
 
-)
+            I provide step-by-step guidance based on verified
+            government information. For important decisions,
+            always cross-check with the official government website.
 
-}
+          </p>
+
+        </div>
+
+        {/* Suggested Questions */}
+
+        <div className="mt-12">
+
+          <SuggestedQuestions
+            onSelect={sendMessage}
+          />
+
+        </div>
+
+      </div>
+
+    </div>
+  );
+};
 
 export default EmptyChat;

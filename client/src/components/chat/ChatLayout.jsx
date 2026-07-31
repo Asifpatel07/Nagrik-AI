@@ -19,7 +19,7 @@ const ChatLayout = () => {
 
         {/* Desktop Sidebar */}
 
-        <aside className="hidden lg:flex w-72 bg-white border-r">
+        <aside className="hidden lg:flex w-80 bg-white border-r">
 
           <ChatSidebar />
 
@@ -40,9 +40,13 @@ const ChatLayout = () => {
         <main className="flex-1 flex flex-col min-w-0 bg-slate-50">
 
           <ChatHeader
-
             onMenuClick={() => setSidebarOpen(true)}
+            onNewChat={() => {
+              // TODO:
+              // Later this will dispatch(createConversation())
 
+              console.log("New Chat");
+            }}
           />
 
           <div className="xl:hidden px-4 pt-4">
@@ -72,7 +76,7 @@ const ChatLayout = () => {
 
         {/* Context */}
 
-        <aside className="hidden xl:flex w-80 border-l bg-white">
+        <aside className="hidden xl:flex w-96 border-l bg-white">
 
           <ContextPanel />
 

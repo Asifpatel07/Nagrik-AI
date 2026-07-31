@@ -1,7 +1,15 @@
-import { useState, useRef, useEffect } from "react";
-import { SendHorizontal, Paperclip } from "lucide-react";
-import { useChat } from "../../hooks/useChat";
+import { useEffect, useRef, useState } from "react";
+import {
+  Paperclip,
+  SendHorizontal,
+  Loader2,
+} from "lucide-react";
 import clsx from "clsx";
+
+import { useChat } from "../../hooks/useChat";
+
+const MIN_HEIGHT = 56;
+const MAX_HEIGHT = 180;
 
 const ChatInput = () => {
   const { sendMessage, loading } = useChat();
@@ -14,26 +22,38 @@ const ChatInput = () => {
     textareaRef.current?.focus();
   }, []);
 
-  const handleSubmit = (e) => {
+  const resizeTextarea = () => {
+    const textarea = textareaRef.current;
+
+    if (!textarea) return;
+
+    textarea.style.height = `${MIN_HEIGHT}px`;
+    textarea.style.height = `${Math.min(
+      textarea.scrollHeight,
+      MAX_HEIGHT
+    )}px`;
+  };
+
+  useEffect(() => {
+    resizeTextarea();
+  }, [message]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!message.trim() || loading) return;
+    const text = message.trim();
 
-    sendMessage(message.trim());
+    if (!text || loading) return;
+
+    await sendMessage(text);
 
     setMessage("");
 
-    textareaRef.current.style.height = "min 56 max 180 overflow auto";
-  };
-
-  const handleChange = (e) => {
-    setMessage(e.target.value);
-
-    e.target.style.height = "min 56 max 180 overflow auto";
-    e.target.style.height = `${Math.min(
-      e.target.scrollHeight,
-      180
-    )}px`;
+    requestAnimationFrame(() => {
+      if (textareaRef.current) {
+        textareaRef.current.style.height = `${MIN_HEIGHT}px`;
+      }
+    });
   };
 
   const handleKeyDown = (e) => {
@@ -44,53 +64,80 @@ const ChatInput = () => {
   };
 
   return (
-    <div className="sticky bottom-0 bg-white border-t shadow-lg focus-within:shadow-xl transition px-4 md:px-6 py-4">
-
+    <div className="sticky bottom-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 md:px-6 py-4">
       <form
         onSubmit={handleSubmit}
         className="max-w-4xl mx-auto"
       >
-
-        <div className="flex items-end gap-3 border rounded-3xl px-4 py-3 shadow-sm focus-within:ring-2 focus-within:ring-blue-200">
-
+        <div
+          className={clsx(
+            "flex items-end gap-3",
+            "rounded-3xl border bg-white",
+            "px-4 py-3",
+            "shadow-md",
+            "transition-all duration-200",
+            "focus-within:ring-2 focus-within:ring-blue-200",
+            "focus-within:shadow-lg"
+          )}
+        >
+          {/* Attachment */}
           <button
             type="button"
-            className="text-slate-500 hover:text-[#1E3A8A]"
+            disabled={loading}
+            aria-label="Attach file"
+            title="Coming Soon"
+            className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-[#1E3A8A] transition disabled:opacity-50"
           >
             <Paperclip size={20} />
           </button>
 
+          {/* Textarea */}
           <textarea
             ref={textareaRef}
             rows={1}
             value={message}
-            onChange={handleChange}
+            onChange={(e) => setMessage(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask anything about government services..."
-            className="flex-1 resize-none outline-none bg-transparent max-h-[180px]"
+            placeholder="Ask about certificates, documents, schemes, offices..."
+            className="flex-1 resize-none bg-transparent outline-none text-slate-700 placeholder:text-slate-400 min-h-[56px] max-h-[180px] overflow-y-auto leading-7"
+            aria-label="Message"
           />
 
+          {/* Send */}
           <button
             type="submit"
             disabled={!message.trim() || loading}
+            aria-label="Send message"
             className={clsx(
-              "w-11 h-11 rounded-full flex items-center justify-center transition",
-              message.trim()
-                ? "bg-[#1E3A8A] text-white hover:bg-blue-800"
+              "w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200",
+              message.trim() && !loading
+                ? "bg-[#1E3A8A] text-white hover:bg-blue-800 hover:scale-105"
                 : "bg-slate-200 text-slate-500 cursor-not-allowed"
             )}
           >
-            <SendHorizontal size={20} />
+            {loading ? (
+              <Loader2
+                size={20}
+                className="animate-spin"
+              />
+            ) : (
+              <SendHorizontal size={20} />
+            )}
           </button>
-
         </div>
 
-        <p className="text-xs text-center text-slate-400 mt-3">
-          Nagrik AI can make mistakes. Always verify important information from official government websites.
-        </p>
+        {/* Footer */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-2 mt-3 px-2">
+          <p className="text-xs text-slate-400 text-center md:text-left">
+            Nagrik AI can make mistakes. Always verify important information from official government websites.
+          </p>
 
+          <p className="text-xs text-slate-400">
+            <span className="font-medium">Enter</span> to send •{" "}
+            <span className="font-medium">Shift + Enter</span> for new line
+          </p>
+        </div>
       </form>
-
     </div>
   );
 };

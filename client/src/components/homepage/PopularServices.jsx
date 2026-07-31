@@ -1,6 +1,8 @@
 import {servicesData} from "../../utils/ServiceData";
 import ServiceCard from "../services/ServiceCard";
 import { Link } from "react-router-dom";
+import SectionHeader from "../common/SectionHeader";
+import Badge from "../common/Badge";
 
 const PopularServices = () => {
   return (
@@ -24,6 +26,25 @@ const PopularServices = () => {
           </p>
 
         </div>
+        {/* <SectionHeader
+
+          align="center"
+
+          badge={
+
+          <Badge>
+
+          Popular
+
+          </Badge>
+
+          }
+
+          title="Popular Government Services"
+
+          subtitle="Explore the most frequently used government services across India."
+
+        /> */}
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mt-16">
 

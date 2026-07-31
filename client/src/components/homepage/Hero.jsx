@@ -1,6 +1,7 @@
 import { ArrowRight, Bot, ShieldCheck } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
+import Badge from "../common/Badge";
 
 const Hero = () => {
   return (
@@ -201,7 +202,7 @@ const Hero = () => {
 
               <p className="text-sm font-semibold">
 
-                ⚡ AI Powered
+                ⚡ <Badge>AI Powered</Badge>
 
               </p>
 

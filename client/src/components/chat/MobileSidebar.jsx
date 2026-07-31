@@ -1,49 +1,105 @@
+import { useEffect } from "react";
 import { X } from "lucide-react";
-
+import { AnimatePresence, motion } from "framer-motion";
+import Drawer from "../common/Drawer";
 import ChatSidebar from "./ChatSidebar";
 
 const MobileSidebar = ({ open, onClose }) => {
+  // Prevent body scroll while drawer is open
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Close on ESC
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+
+    if (open) {
+      window.addEventListener("keydown", handleEscape);
+    }
+
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [open, onClose]);
 
   return (
+    <AnimatePresence>
+      {open && (
+        <>
+          {/* Overlay */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+          />
 
-    <>
+          {/* Drawer */}
+          <motion.aside
+            initial={{ x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{
+              type: "spring",
+              stiffness: 280,
+              damping: 28,
+            }}
+            className="fixed left-0 top-0 z-50 flex h-full w-[320px] max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-2xl lg:hidden"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
 
-      <div
+              <div>
 
-        onClick={onClose}
+                <h2 className="text-lg font-bold text-slate-900">
+                  Nagrik AI
+                </h2>
 
-        className={`fixed inset-0 bg-black/40 z-40 transition-opacity lg:hidden bg-black/30 backdrop-blur-sm
+                <p className="text-xs text-slate-500">
+                  Your Government Assistant
+                </p>
 
-        ${open ? "opacity-100 visible" : "opacity-0 invisible"}`}
+              </div>
 
-      />
+              <button
+                onClick={onClose}
+                aria-label="Close sidebar"
+                className="rounded-xl p-2 transition hover:bg-slate-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
 
-      <div
+            {/* Sidebar Content */}
+            <Drawer
 
-        className={`fixed top-0 left-0 h-full w-72 bg-white z-50 transform transition-transform duration-300 lg:hidden
+              open={open}
 
-        ${open ? "translate-x-0" : "-translate-x-full"}`}
+              onClose={onClose}
 
-      >
+              title="Nagrik AI"
 
-        <div className="flex justify-end p-4">
+            >
 
-          <button onClick={onClose}>
+              <ChatSidebar/>
 
-            <X />
-
-          </button>
-
-        </div>
-
-        <ChatSidebar />
-
-      </div>
-
-    </>
-
+            </Drawer>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
-
 };
 
 export default MobileSidebar;

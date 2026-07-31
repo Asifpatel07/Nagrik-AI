@@ -1,91 +1,158 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, nanoid } from "@reduxjs/toolkit";
+
+const createNewChat = () => ({
+  id: nanoid(),
+  title: "New Chat",
+  createdAt: Date.now(),
+  updatedAt: Date.now(),
+  messages: [],
+});
+
+const initialChat = createNewChat();
 
 const initialState = {
+  chats: [initialChat],
+  activeChatId: initialChat.id,
 
-    currentConversation:null,
+  loading: false,
+  typing: false,
+};
 
-    conversations:[],
+const chatSlice = createSlice({
+  name: "chat",
 
-    messages:[],
+  initialState,
 
-    loading:false,
+  reducers: {
+    // ------------------------
+    // Chat Management
+    // ------------------------
 
-    typing:false,
+    createChat: (state) => {
+      const chat = createNewChat();
 
-    error:null
+      state.chats.unshift(chat);
+      state.activeChatId = chat.id;
+    },
 
-}
+    setActiveChat: (state, action) => {
+      state.activeChatId = action.payload;
+    },
 
-const chatSlice=createSlice({
+    renameChat: (state, action) => {
+      const { id, title } = action.payload;
 
-    name:"chat",
+      const chat = state.chats.find((c) => c.id === id);
 
-    initialState,
+      if (chat) {
+        chat.title = title;
+      }
+    },
 
-    reducers:{
+    deleteChat: (state, action) => {
+      const id = action.payload;
 
-        setMessages:(state,action)=>{
+      state.chats = state.chats.filter((c) => c.id !== id);
 
-            state.messages=action.payload
+      if (state.chats.length === 0) {
+        const newChat = createNewChat();
 
-        },
+        state.chats = [newChat];
+        state.activeChatId = newChat.id;
 
-        addMessage:(state,action)=>{
+        return;
+      }
 
-            state.messages.push(action.payload)
+      if (state.activeChatId === id) {
+        state.activeChatId = state.chats[0].id;
+      }
+    },
 
-        },
+    // ------------------------
+    // Messages
+    // ------------------------
 
-        setLoading:(state,action)=>{
+    addUserMessage: (state, action) => {
+      const chat = state.chats.find(
+        (c) => c.id === state.activeChatId
+      );
 
-            state.loading=action.payload
+      if (!chat) return;
 
-        },
+      chat.messages.push({
+        id: nanoid(),
+        role: "user",
+        content: action.payload,
+        createdAt: Date.now(),
+      });
 
-        setTyping:(state,action)=>{
+      chat.updatedAt = Date.now();
 
-            state.typing=action.payload
+      if (
+        chat.title === "New Chat" &&
+        chat.messages.length === 1
+      ) {
+        chat.title =
+          action.payload.length > 35
+            ? action.payload.slice(0, 35) + "..."
+            : action.payload;
+      }
+    },
 
-        },
+    addAssistantMessage: (state, action) => {
+      const chat = state.chats.find(
+        (c) => c.id === state.activeChatId
+      );
 
-        setConversation:(state,action)=>{
+      if (!chat) return;
 
-            state.currentConversation=action.payload
+      chat.messages.push({
+        id: nanoid(),
+        role: "assistant",
+        content: action.payload,
+        createdAt: Date.now(),
+      });
 
-        },
+      chat.updatedAt = Date.now();
+    },
 
-        setConversations:(state,action)=>{
+    clearMessages: (state) => {
+      const chat = state.chats.find(
+        (c) => c.id === state.activeChatId
+      );
 
-            state.conversations=action.payload
+      if (!chat) return;
 
-        },
+      chat.messages = [];
+      chat.title = "New Chat";
+    },
 
-        setError:(state,action)=>{
+    // ------------------------
+    // UI
+    // ------------------------
 
-            state.error=action.payload
+    setLoading: (state, action) => {
+      state.loading = action.payload;
+    },
 
-        }
+    setTyping: (state, action) => {
+      state.typing = action.payload;
+    },
+  },
+});
 
-    }
+export const {
+  createChat,
+  setActiveChat,
+  renameChat,
+  deleteChat,
 
-})
+  addUserMessage,
+  addAssistantMessage,
+  clearMessages,
 
-export const{
+  setLoading,
+  setTyping,
+} = chatSlice.actions;
 
-    setMessages,
-
-    addMessage,
-
-    setLoading,
-
-    setTyping,
-
-    setConversation,
-
-    setConversations,
-
-    setError
-
-}=chatSlice.actions
-
-export default chatSlice.reducer
+export default chatSlice.reducer;

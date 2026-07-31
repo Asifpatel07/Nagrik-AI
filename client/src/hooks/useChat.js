@@ -1,82 +1,115 @@
-import {useDispatch,useSelector} from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 
-import{addMessage, setTyping, setLoading} from "../store/chatSlice";
+import {
+  createChat,
+  setActiveChat,
+  renameChat,
+  deleteChat,
+  addUserMessage,
+  addAssistantMessage,
+  clearMessages,
+  setLoading,
+  setTyping,
+} from "../store/chatSlice";
 
-export const useChat=()=>{
+export const useChat = () => {
+  const dispatch = useDispatch();
 
-    const dispatch=useDispatch();
+  const {
+    chats,
+    activeChatId,
+    loading,
+    typing,
+  } = useSelector((state) => state.chat);
 
-    const{messages, loading, typing }=useSelector(state=>state.chat);
-    const createMessage = (role, content) => ({
-        id: crypto.randomUUID(),
-        role,
-        content,
-        createdAt: new Date().toISOString(),
-        status: "sent",
-    });
-    const aiResponseMarkdown = `
-        # Income Certificate
+  // Current active chat
+  const activeChat =
+    chats.find((chat) => chat.id === activeChatId) || chats[0];
 
-        ## 📄 Required Documents
+  // Current messages
+  const messages = activeChat?.messages || [];
 
-        - Aadhaar Card
-        - Address Proof
-        - Passport Size Photo
-        - Income Proof
+  /**
+   * Send Message
+   * (Temporary mock until backend integration)
+   */
+  const sendMessage = async (text) => {
+    if (!text.trim()) return;
 
-        ---
+    dispatch(addUserMessage(text));
 
-        ## 🏢 Where to Apply
+    dispatch(setTyping(true));
+    dispatch(setLoading(true));
 
-        Visit your nearest **Tehsil Office** or apply 
-        through the official state portal.
+    // Temporary fake AI response
+    setTimeout(() => {
+      dispatch(
+        addAssistantMessage(
+          `This is a demo response for:\n\n**${text}**\n\nBackend integration is coming next.`
+        )
+      );
 
-        ---
+      dispatch(setTyping(false));
+      dispatch(setLoading(false));
+    }, 1000);
+  };
 
-        ## 💰 Fee
+  /**
+   * Create New Chat
+   */
+  const newChat = () => {
+    dispatch(createChat());
+  };
 
-        ₹20
+  /**
+   * Switch Chat
+   */
+  const openChat = (id) => {
+    dispatch(setActiveChat(id));
+  };
 
-        ---
+  /**
+   * Delete Chat
+   */
+  const removeChat = (id) => {
+    dispatch(deleteChat(id));
+  };
 
-        ## ⏳ Timeline
+  /**
+   * Rename Chat
+   */
+  const updateChatTitle = (id, title) => {
+    dispatch(renameChat({ id, title }));
+  };
 
-        7–15 Working Days
+  /**
+   * Clear Current Conversation
+   */
+  const clearChat = () => {
+    dispatch(clearMessages());
+  };
 
-        ---
+  return {
+    // Current chat
+    activeChat,
 
-        ## 💡 Tips
+    // Messages
+    messages,
 
-        - Carry original documents for verification.
-        - Keep photocopies ready.
-        - Double-check office timings before visiting.
+    // Sidebar
+    chats,
+    activeChatId,
 
-        ---
+    // UI
+    loading,
+    typing,
 
-        ## 🔗 Official Website
-
-        https://aaplesarkar.mahaonline.gov.in
-        `;
-    const sendMessage = async (text) => {
-
-        dispatch(addMessage(createMessage("user", text)));
-
-        dispatch(setTyping(true));
-
-        setTimeout(() => {
-        dispatch(
-            addMessage(
-            createMessage(
-                "assistant",
-                aiResponseMarkdown
-            )
-            )
-        );
-
-        dispatch(setTyping(false));
-        }, 1500);
-    }
-
-    return{messages, loading, typing, sendMessage}
-
-}
+    // Actions
+    sendMessage,
+    newChat,
+    openChat,
+    removeChat,
+    updateChatTitle,
+    clearChat,
+  };
+};
