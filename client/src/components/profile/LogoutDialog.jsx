@@ -5,13 +5,15 @@ import Button from "../common/Button";
 
 import { showSuccess } from "../../utils/toast";
 import { useAuth } from "../../hooks/useAuth";
-
+import { useState } from "react";
 const LogoutDialog = ({
   open,
   onClose,
 }) => {
   const navigate = useNavigate();
   const {logout} = useAuth();
+  const [loading, setLoading] =
+  useState(false);
   if (!open) return null;
 
   const handleLogout = () => {
@@ -92,7 +94,9 @@ const LogoutDialog = ({
           </Button>
 
           <Button
+            loading={loading}
             onClick={handleLogout}
+            variant="danger"
           >
             Logout
           </Button>

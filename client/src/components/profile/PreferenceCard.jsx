@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Globe,
   Moon,
@@ -9,8 +9,11 @@ import {
 
 import Button from "../common/Button";
 import { showSuccess } from "../../utils/toast";
-import { refreshCurrentUser, updatePreferences } from "../../utils/auth";
+import {useAuth} from "../../hooks/useAuth";
+
 const PreferenceCard = () => {
+  const { user, updateUser } = useAuth();
+
   const [preferences, setPreferences] = useState({
     language: "English",
     theme: "Light",
@@ -18,12 +21,31 @@ const PreferenceCard = () => {
     pushNotifications: true,
     smsNotifications: false,
   });
-    const user = refreshCurrentUser();
-    const [language, setLanguage] = useState(user.language);
 
-    const [theme, setTheme] = useState(user.theme);
+  useEffect(() => {
+    if (!user) return;
 
-    const [notifications, setNotifications] = useState(user.notifications);
+    setPreferences({
+      language:
+        user.language || "English",
+
+      theme:
+        user.theme || "Light",
+
+      emailNotifications:
+        user.notifications
+          ?.email ?? true,
+
+      pushNotifications:
+        user.notifications
+          ?.push ?? true,
+
+      smsNotifications:
+        user.notifications
+          ?.sms ?? false,
+    });
+  }, [user]);
+
   const handleChange = (key, value) => {
     setPreferences((prev) => ({
       ...prev,
@@ -32,12 +54,30 @@ const PreferenceCard = () => {
   };
 
   const handleSave = () => {
-    updatePreferences({
-    language,
-    theme,
-    notifications,
+    updateUser({
+      ...user,
+
+      language:
+        preferences.language,
+
+      theme:
+        preferences.theme,
+
+      notifications: {
+        email:
+          preferences.emailNotifications,
+
+        push:
+          preferences.pushNotifications,
+
+        sms:
+          preferences.smsNotifications,
+      },
     });
-    showSuccess("Preferences updated successfully.");
+
+    showSuccess(
+      "Preferences updated."
+    );
   };
 
   return (

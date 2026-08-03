@@ -1,58 +1,107 @@
-import { createContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useEffect,
+  useState,
+} from "react";
+
+import authService from "../services/authService";
 
 import {
-  getCurrentUser,
-  login as authLogin,
-  logout as authLogout,
-  signup as authSignup,
-  refreshCurrentUser,
-} from "../utils/auth";
+  getToken,
+  getUser,
+  setUser,
+  clearAuth,
+} from "../utils/storage";
 
-export const AuthContext = createContext();
+export const AuthContext =
+  createContext(null);
 
-const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+const AuthProvider = ({
+  children,
+}) => {
+  const [user, setCurrentUser] =
+    useState(getUser());
 
+  const [loading, setLoading] =
+    useState(true);
+
+  const isAuthenticated = !!user;
+
+  const updateUser = (user) => {
+    setCurrentUser(user);
+  };
   useEffect(() => {
-    setUser(refreshCurrentUser());
+    const initialize =
+      async () => {
+        if (!getToken()) {
+          setLoading(false);
+          return;
+        }
+
+        try {
+          const response =
+            await authService.getCurrentUser();
+
+          setCurrentUser(
+            response.data
+          );
+
+          setUser(response.data);
+        } catch {
+          clearAuth();
+
+          setCurrentUser(null);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+    initialize();
   }, []);
 
-  const login = (email, password) => {
-    const result = authLogin(email, password);
+  const login = async (
+    credentials
+  ) => {
+    const response =
+      await authService.login(
+        credentials
+      );
 
-    if (result.success) {
-      setUser(result.user);
-    }
+    setCurrentUser(
+      response.data.user
+    );
 
-    return result;
+    return response;
   };
 
-  const signup = (formData) => {
-    return authSignup(formData);
+  const logout = async () => {
+    await authService.logout();
+
+    updateUser(null);
   };
 
-  const logout = () => {
-    authLogout();
-    setUser(null);
-  };
+  const refreshUser =
+    async () => {
+      const response =
+        await authService.getCurrentUser();
 
-  const refreshUser = () => {
-    const latest = refreshCurrentUser();
+      setCurrentUser(
+        response.data
+      );
 
-    setUser(latest);
-
-    return latest;
-  };
+      return response.data;
+    };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        loading,
+        isAuthenticated,
         login,
         logout,
-        signup,
         refreshUser,
-        isAuthenticated: !!user,
+        updateUser
       }}
     >
       {children}

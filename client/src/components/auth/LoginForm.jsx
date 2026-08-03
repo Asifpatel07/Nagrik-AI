@@ -49,12 +49,12 @@ const LoginForm = ({ onSubmit, loading = false }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
 
-    onSubmit(form);
+    await onSubmit(form);
   };
 
   return (

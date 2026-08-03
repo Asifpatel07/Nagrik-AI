@@ -4,7 +4,8 @@ import { X, ShieldCheck } from "lucide-react";
 import PasswordInput from "../auth/PasswordInput";
 import Button from "../common/Button";
 
-import { showSuccess } from "../../utils/toast";
+import { showSuccess, showError } from "../../utils/toast";
+import authService from "../../services/authService";
 
 const ChangePasswordModal = ({
   open,
@@ -71,28 +72,44 @@ const ChangePasswordModal = ({
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!validate()) return;
 
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      setLoading(true);
+
+      const response =
+        await authService.changePassword({
+          currentPassword:
+            form.currentPassword,
+
+          newPassword:
+            form.newPassword,
+        });
+
+          showSuccess(
+            response.message
+          );
+
+          setForm({
+            currentPassword: "",
+            newPassword: "",
+            confirmPassword: "",
+          });
+
+          onClose();
+        } catch (error) {
+          showError(
+            error.response?.data?.message ||
+              "Unable to change password."
+          );
+        } finally {
       setLoading(false);
-
-      showSuccess(
-        "Password changed successfully."
-      );
-
-      setForm({
-        currentPassword: "",
-        newPassword: "",
-        confirmPassword: "",
-      });
-
-      onClose();
-    }, 1200);
+    }
   };
 
   const Rule = ({ ok, text }) => (

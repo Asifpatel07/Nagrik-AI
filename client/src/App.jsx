@@ -1,10 +1,13 @@
-import { useState } from 'react'
-import './App.css'
-import AppRoutes from './routes/AppRoutes'
+import AppRoutes from "./routes/AppRoutes";
+
+import AuthProvider from "./context/AuthContext";
+
 const App = () => {
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  );
+};
 
-  return <AppRoutes />
-
-}
-
-export default App
+export default App;

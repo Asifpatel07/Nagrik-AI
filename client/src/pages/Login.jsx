@@ -1,42 +1,47 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-
 import AuthLayout from "../components/auth/AuthLayout";
 import LoginForm from "../components/auth/LoginForm";
-
-import { showSuccess, showError } from "../utils/toast";
-import { useAuth } from "../hooks/useAuth";
+import {useAuth} from "../hooks/useAuth";
+import {
+  showSuccess,
+  showError,
+} from "../utils/toast";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const location = useLocation();
 
-  const [loading, setLoading] = useState(false);
-  const redirectTo = location.state?.from?.pathname || "/";
-  const handleLogin = async (formData) => {
-    const { login } = useAuth();
-    setLoading(true);
+  const redirectTo =
+    location.state?.from?.pathname || "/";
 
-    // Simulate API delay
-    setTimeout(() => {
-      const result = login(
-        formData.email,
-        formData.password
+  const [loading, setLoading] =
+    useState(false);
+
+  const handleLogin = async (
+    formData
+  ) => {
+    try {
+      setLoading(true);
+
+      await login(formData);
+
+      showSuccess(
+        "Login successful."
       );
-
-      setLoading(false);
-
-      if (!result.success) {
-        showError(result.message);
-        return;
-      }
-
-      showSuccess(`Welcome back, ${result.user.name}!`);
 
       navigate(redirectTo, {
         replace: true,
       });
-    }, 800);
+    } catch (error) {
+      showError(
+        error.response?.data?.message ||
+          "Unable to login."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

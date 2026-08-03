@@ -7,14 +7,13 @@ import EditProfileModal from "../components/profile/EditProfileModal";
 import ChangePasswordModal from "../components/profile/ChangePasswordModal";
 import PreferenceCard from "../components/profile/PreferenceCard";
 import LogoutDialog from "../components/profile/LogoutDialog";
-import { refreshCurrentUser } from "../utils/auth";
 import { useAuth } from "../hooks/useAuth";
 
 const Profile = () => {
   
   const {
     user,
-    refreshUser
+    updateUser,
   } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -24,8 +23,8 @@ const Profile = () => {
     setEditOpen(true);
   };
 
-  const handleSave = () => {
-    refreshUser();
+  const handleSave = (updatedUser) => {
+    updateUser(updatedUser);
   };
 
   return (

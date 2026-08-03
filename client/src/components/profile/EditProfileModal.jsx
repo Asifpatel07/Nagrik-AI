@@ -3,7 +3,8 @@ import { X, User, Mail, Phone, MapPin } from "lucide-react";
 
 import Input from "../common/Input";
 import Button from "../common/Button";
-import { showSuccess } from "../../utils/toast";
+import { showSuccess, showError } from "../../utils/toast";
+import authService from "../../services/authService";
 
 const EditProfileModal = ({
   open,
@@ -26,14 +27,26 @@ const EditProfileModal = ({
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    onSave(form);
+    try {
+      const response =
+        await authService.updateProfile(form);
 
-    showSuccess("Profile updated successfully");
+      onSave(response.data);
 
-    onClose();
+      showSuccess(
+        response.message
+      );
+
+      onClose();
+    } catch (error) {
+      showError(
+        error.response?.data?.message ||
+        "Unable to update profile."
+      );
+    }
   };
 
   return (
