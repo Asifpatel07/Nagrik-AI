@@ -146,13 +146,27 @@ const Navbar = () => {
               </NavLink>
             ))}
 
-            <NavLink
-              to="/login"
-              className="border rounded-xl py-3 text-center"
-              onClick={() => setIsOpen(false)}
-            >
-              Login
-            </NavLink>
+            {user ? (
+              <NavLink
+                to="/profile"
+                className="flex items-center gap-2 rounded-xl border border-slate-300 px-4 py-2 hover:bg-slate-100 transition"
+              >
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1E3A8A] text-white">
+                  <User size={16} />
+                </div>
+
+                <span className="font-medium">
+                  {user.name.split(" ")[0]}
+                </span>
+              </NavLink>
+            ) : (
+              <NavLink
+                to="/login"
+                className="px-5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 transition"
+              >
+                Login
+              </NavLink>
+            )}
 
             <NavLink
               to="/chat"

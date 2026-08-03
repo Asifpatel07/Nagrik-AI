@@ -206,7 +206,7 @@ const About = () => {
 
         <section>
 
-          <Card className="bg-[#1E3A8A] text-white p-10 text-center">
+          <Card className="bg-[#1E3A8A] text-black p-10 text-center">
 
             <h2 className="text-3xl font-bold">
 
@@ -214,7 +214,7 @@ const About = () => {
 
             </h2>
 
-            <p className="mt-4 text-blue-100 max-w-2xl mx-auto">
+            <p className="mt-4 text-blue-500 max-w-2xl mx-auto">
               Start asking questions, discover services, and let
               Nagrik AI guide you through government processes.
             </p>
@@ -231,6 +231,8 @@ const About = () => {
                   <ArrowRight size={18} />
 
                 </Button>
+
+
 
               </Link>
 
