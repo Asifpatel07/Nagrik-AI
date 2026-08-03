@@ -1,4 +1,5 @@
 import { createSlice, nanoid } from "@reduxjs/toolkit";
+import { loadChats } from "../utils/chatStorage";
 
 const createNewChat = () => ({
   id: nanoid(),
@@ -10,13 +11,15 @@ const createNewChat = () => ({
 
 const initialChat = createNewChat();
 
-const initialState = {
-  chats: [initialChat],
-  activeChatId: initialChat.id,
+const persistedState = loadChats();
 
-  loading: false,
-  typing: false,
-};
+const initialState =
+  persistedState || {
+    chats: [initialChat],
+    activeChatId: initialChat.id,
+    loading: false,
+    typing: false,
+  };
 
 const chatSlice = createSlice({
   name: "chat",
@@ -46,6 +49,7 @@ const chatSlice = createSlice({
 
       if (chat) {
         chat.title = title;
+        chat.updatedAt = Date.now();
       }
     },
 
@@ -127,6 +131,44 @@ const chatSlice = createSlice({
       chat.title = "New Chat";
     },
 
+    removeLastAssistantMessage: (state) => {
+      const chat = state.chats.find(
+        (c) => c.id === state.activeChatId
+      );
+
+      if (!chat) return;
+
+      for (let i = chat.messages.length - 1; i >= 0; i--) {
+        if (chat.messages[i].role === "assistant") {
+          chat.messages.splice(i, 1);
+          break;
+        }
+      }
+
+      chat.updatedAt = Date.now();
+    },
+
+    setMessageFeedback: (state, action) => {
+      const { chatId, messageId, feedback } = action.payload;
+
+      const chat = state.chats.find((c) => c.id === chatId);
+
+      if (!chat) return;
+
+      const message = chat.messages.find(
+        (m) => m.id === messageId
+      );
+
+      if (!message) return;
+
+      // Toggle same reaction
+      if (message.feedback === feedback) {
+        message.feedback = null;
+      } else {
+        message.feedback = feedback;
+      }
+    },
+
     // ------------------------
     // UI
     // ------------------------
@@ -150,7 +192,9 @@ export const {
   addUserMessage,
   addAssistantMessage,
   clearMessages,
-
+  removeLastAssistantMessage,
+  setMessageFeedback,
+  
   setLoading,
   setTyping,
 } = chatSlice.actions;

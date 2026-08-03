@@ -27,7 +27,6 @@ const Services = () => {
 
   return (
     <>
-      <Navbar />
 
       <section className="bg-slate-50 min-h-screen py-16">
         <div className="max-w-7xl mx-auto px-6">
@@ -66,7 +65,6 @@ const Services = () => {
         </div>
       </section>
 
-      <Footer />
     </>
   );
 };

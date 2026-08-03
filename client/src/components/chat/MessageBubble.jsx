@@ -7,21 +7,34 @@ import {
   ThumbsDown,
   Check,
 } from "lucide-react";
-import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { useEffect, useState } from "react";
+// import ReactMarkdown from "react-markdown";
+// import remarkGfm from "remark-gfm";
+import AIResponseMarkdown from "./AIResponseMarkdown";
 import clsx from "clsx";
+import { useChat } from "../../hooks/useChat";
+import { formatRelativeTime } from "../../utils/formatRelativeTime";
+import { showSuccess } from "../../utils/toast";
 
-const MessageBubble = ({ message }) => {
+const MessageBubble = ({ message, isLatestAssistant = false }) => {
   const isUser = message.role === "user";
-
+  const { retryLastResponse, setFeedback } = useChat();
   const [copied, setCopied] = useState(false);
+  const [, forceUpdate] = useState(0);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      forceUpdate((value) => value + 1);
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(message.content);
 
       setCopied(true);
+      showSuccess("Copied to clipboard");
 
       setTimeout(() => {
         setCopied(false);
@@ -31,12 +44,12 @@ const MessageBubble = ({ message }) => {
     }
   };
 
-  const formattedTime = message.createdAt
-    ? new Date(message.createdAt).toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "";
+  // const formattedTime = message.createdAt
+  //   ? new Date(message.createdAt).toLocaleTimeString([], {
+  //       hour: "2-digit",
+  //       minute: "2-digit",
+  //     })
+  //   : "";
 
   return (
     <div
@@ -73,7 +86,7 @@ const MessageBubble = ({ message }) => {
           </span>
 
           <span className="text-xs text-slate-400">
-            {formattedTime}
+            {formatRelativeTime(message.createdAt)}
           </span>
         </div>
 
@@ -96,9 +109,9 @@ const MessageBubble = ({ message }) => {
               isUser && "prose-invert"
             )}
           >
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {message.content}
-            </ReactMarkdown>
+            <AIResponseMarkdown>
+                {message.content}
+            </AIResponseMarkdown>
           </div>
 
           {/* AI Actions */}
@@ -117,28 +130,59 @@ const MessageBubble = ({ message }) => {
                 )}
               </button>
 
+              {isLatestAssistant && (
+                <button
+                  onClick={retryLastResponse}
+                  aria-label="Regenerate"
+                  title="Regenerate"
+                  className="p-2 rounded-lg hover:bg-slate-100 transition"
+                >
+                  <RotateCcw size={18} />
+                </button>
+              )}
+
               <button
-                aria-label="Regenerate"
-                title="Regenerate"
-                className="p-2 rounded-lg hover:bg-slate-100 transition"
+                onClick={() =>
+                  setFeedback(message.id, "like")
+                }
+                className={`transition
+
+                ${
+                  message.feedback === "like"
+                    ? "text-blue-600"
+                    : "text-slate-500 hover:text-[#1E3A8A]"
+                }`}
               >
-                <RotateCcw size={18} />
+                <ThumbsUp
+                  size={16}
+                  fill={
+                    message.feedback === "like"
+                      ? "currentColor"
+                      : "none"
+                  }
+                />
               </button>
 
               <button
-                aria-label="Helpful"
-                title="Helpful"
-                className="p-2 rounded-lg hover:bg-slate-100 transition"
-              >
-                <ThumbsUp size={18} />
-              </button>
+                onClick={() =>
+                  setFeedback(message.id, "dislike")
+                }
+                className={`transition
 
-              <button
-                aria-label="Not Helpful"
-                title="Not Helpful"
-                className="p-2 rounded-lg hover:bg-slate-100 transition"
+                ${
+                  message.feedback === "dislike"
+                    ? "text-red-600"
+                    : "text-slate-500 hover:text-[#1E3A8A]"
+                }`}
               >
-                <ThumbsDown size={18} />
+                <ThumbsDown
+                  size={16}
+                  fill={
+                    message.feedback === "dislike"
+                      ? "currentColor"
+                      : "none"
+                  }
+                />
               </button>
             </div>
           )}

@@ -2,13 +2,18 @@ import { ChevronRight } from "lucide-react";
 // import { cn } from "../../utils/cn";
 import clsx from "clsx";
 import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 const PageHeader = ({
   title,
   subtitle,
   breadcrumb = [],
   actions,
   className,
+  backTo,
+  backLabel = "Back",
 }) => {
+  const navigate = useNavigate();
   return (
     <div
       className={clsx(
@@ -17,7 +22,7 @@ const PageHeader = ({
       )}
     >
       <div className="mx-auto max-w-7xl px-6 py-8">
-
+        
         {/* Breadcrumb */}
 
         {breadcrumb.length > 0 && (
@@ -53,7 +58,15 @@ const PageHeader = ({
         {/* Header */}
 
         <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-
+          {backTo && (
+            <button
+              onClick={() => navigate(backTo)}
+              className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#1E3A8A] transition"
+            >
+              <ArrowLeft size={18} />
+              {backLabel}
+            </button>
+          )}
           <div>
 
             <h1 className="text-4xl font-bold tracking-tight text-slate-900">

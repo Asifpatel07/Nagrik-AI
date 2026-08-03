@@ -11,7 +11,6 @@ import Footer from "../components/homepage/Footer";
 const Home = () => {
   return (
     <>
-        <Navbar />
         <Hero />
         <PopularServices />
         <HowItWorks />
@@ -19,7 +18,6 @@ const Home = () => {
         <FAQ />
         <Disclaimer />
         <ContactCTA />
-        <Footer />
     </>
   );
 };

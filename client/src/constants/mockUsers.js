@@ -1,0 +1,26 @@
+export const DEFAULT_USERS = [
+  {
+    id: 1,
+    name: "Admin User",
+    email: "admin@nagrikai.com",
+    password: "Admin@123",
+    phone: "+91 9876543210",
+    state: "Maharashtra",
+    district: "Mumbai",
+    language: "English",
+    theme: "Light",
+    notifications: true,
+  },
+  {
+    id: 2,
+    name: "John Doe",
+    email: "john@example.com",
+    password: "John@123",
+    phone: "+91 9123456789",
+    state: "Karnataka",
+    district: "Bengaluru",
+    language: "English",
+    theme: "Light",
+    notifications: true,
+  },
+];

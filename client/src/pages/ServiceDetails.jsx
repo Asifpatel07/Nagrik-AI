@@ -27,7 +27,6 @@ const ServiceDetails = () => {
 
   return (
     <>
-      <Navbar />
 
       {/* Hero Section */}
       <ServiceHero service={service} />
@@ -67,7 +66,6 @@ const ServiceDetails = () => {
         </div>
       </section>
 
-      <Footer />
     </>
   );
 };

@@ -10,8 +10,10 @@ import {
   clearMessages,
   setLoading,
   setTyping,
+  removeLastAssistantMessage,
+  setMessageFeedback
 } from "../store/chatSlice";
-
+import { showSuccess } from "../utils/toast";
 export const useChat = () => {
   const dispatch = useDispatch();
 
@@ -54,11 +56,52 @@ export const useChat = () => {
     }, 1000);
   };
 
+  const retryLastResponse = () => {
+    const lastUser = [...messages]
+      .reverse()
+      .find((m) => m.role === "user");
+
+    if (!lastUser) return;
+    dispatch(removeLastAssistantMessage());
+    showSuccess("Regenerating response...");
+
+    dispatch(setTyping(true));
+    dispatch(setLoading(true));
+
+    // Mock regeneration
+    setTimeout(() => {
+      dispatch(
+        addAssistantMessage(
+          `🔄 Regenerated response for:\n\n**${lastUser.content}**`
+        )
+      );
+
+      dispatch(setTyping(false));
+      dispatch(setLoading(false));
+    }, 1000);
+  };
+
+  const setFeedback = (messageId, feedback) => {
+    dispatch(
+      setMessageFeedback({
+        chatId: activeChat.id,
+        messageId,
+        feedback,
+      })
+    );
+    if (feedback === "like")
+      showSuccess("Thanks for your feedback!");
+
+    if (feedback === "dislike")
+      showSuccess("We'll use your feedback to improve.");
+  };
+
   /**
    * Create New Chat
    */
   const newChat = () => {
     dispatch(createChat());
+    showSuccess("New conversation created");
   };
 
   /**
@@ -73,6 +116,7 @@ export const useChat = () => {
    */
   const removeChat = (id) => {
     dispatch(deleteChat(id));
+    showSuccess("Conversation deleted");
   };
 
   /**
@@ -80,6 +124,7 @@ export const useChat = () => {
    */
   const updateChatTitle = (id, title) => {
     dispatch(renameChat({ id, title }));
+    showSuccess("Conversation renamed");
   };
 
   /**
@@ -111,5 +156,7 @@ export const useChat = () => {
     removeChat,
     updateChatTitle,
     clearChat,
+    retryLastResponse,
+    setFeedback
   };
 };

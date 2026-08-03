@@ -16,6 +16,8 @@ const ChatSidebar = () => {
     activeChatId,
     openChat,
     newChat,
+    updateChatTitle,
+    removeChat,
   } = useChat();
 
   const [search, setSearch] = useState("");
@@ -107,8 +109,8 @@ const ChatSidebar = () => {
                 chat={chat}
                 active={chat.id === activeChatId}
                 onOpen={openChat}
-                onRename={(chat) => console.log("Rename", chat)}
-                onDelete={(id) => console.log("Delete", id)}
+                onRename={updateChatTitle}
+                onDelete={removeChat}
               />
             ))}
 

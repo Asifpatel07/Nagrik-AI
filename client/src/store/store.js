@@ -1,13 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
-
 import chatReducer from "./chatSlice";
 
-export const store=configureStore({
+import { saveChats } from "../utils/chatStorage";
 
-    reducer:{
+export const store = configureStore({
+  reducer: {
+    chat: chatReducer,
+  },
+});
 
-        chat:chatReducer
+store.subscribe(() => {
+  const state = store.getState();
 
-    }
-
-})
+  saveChats(state.chat);
+});
