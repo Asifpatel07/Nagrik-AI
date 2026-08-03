@@ -232,8 +232,6 @@ const About = () => {
 
                 </Button>
 
-
-
               </Link>
 
             </div>

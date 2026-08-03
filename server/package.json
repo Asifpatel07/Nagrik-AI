@@ -1,0 +1,41 @@
+{
+  "name": "nagrik-ai",
+  "version": "1.0.0",
+  "description": "This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.",
+  "main": "index.js",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "csstype": "^3.2.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "goober": "^2.1.19",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.9.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-hot-toast": "^2.6.0",
+    "scheduler": "^0.27.0"
+  },
+  "scripts": {
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Asifpatel07/Nagrik-AI.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Asifpatel07/Nagrik-AI/issues"
+  },
+  "homepage": "https://github.com/Asifpatel07/Nagrik-AI#readme",
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
