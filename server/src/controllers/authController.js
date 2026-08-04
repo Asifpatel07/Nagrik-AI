@@ -1,5 +1,5 @@
 import authService from "../services/authService.js";
-import { successResponse } from "../utils/apiResponse.js";
+import {successResponse} from "../utils/apiResponse.js";
 
 const register = async (req, res, next) => {
   try {

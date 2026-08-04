@@ -30,6 +30,7 @@ const AuthProvider = ({
   const updateUser = (user) => {
     setCurrentUser(user);
   };
+
   useEffect(() => {
     const initialize =
       async () => {
@@ -58,6 +59,12 @@ const AuthProvider = ({
 
     initialize();
   }, []);
+
+  const signup = async (userData) => {
+    const response = await authService.signup(userData);
+
+    return response;
+  };
 
   const login = async (
     credentials
@@ -98,6 +105,7 @@ const AuthProvider = ({
         user,
         loading,
         isAuthenticated,
+        signup,
         login,
         logout,
         refreshUser,

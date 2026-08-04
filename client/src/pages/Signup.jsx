@@ -13,18 +13,10 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
 
   const handleSignup = async (formData) => {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    // Simulate API delay
-    setTimeout(() => {
-      const result = signup(formData);
-
-      setLoading(false);
-
-      if (!result.success) {
-        showError(result.message);
-        return;
-      }
+      await signup(formData);
 
       showSuccess(
         "Account created successfully! Please login."
@@ -33,7 +25,15 @@ const Signup = () => {
       navigate("/login", {
         replace: true,
       });
-    }, 800);
+    } catch (error) {
+      console.log(error);
+      showError(
+        error.response?.data?.message ||
+        "Unable to create account."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
