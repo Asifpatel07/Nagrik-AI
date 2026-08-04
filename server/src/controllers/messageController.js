@@ -2,7 +2,7 @@ import messageService from "../services/messageService.js";
 
 import asyncHandler from "../utils/asyncHandler.js";
 
-import {successResponse} from "../utils/ApiResponse.js";
+import { successResponse } from "../utils/apiResponse.js";
 
 export const createMessage =
   asyncHandler(async (req, res) => {
@@ -28,16 +28,7 @@ export const getMessages =
       );
 
     return successResponse(res, {
-        statusCode: 200,
-        data: messages,
-    });
-    await messageService.getMessages(
-    req.params.id,
-    req.user._id
-    );
-
-    return successResponse(res, {
       statusCode: 200,
       data: messages,
     });
-});
+  });

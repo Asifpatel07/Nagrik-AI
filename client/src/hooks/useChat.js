@@ -1,162 +1,187 @@
-import { useDispatch, useSelector } from "react-redux";
+import { useConversation } from "./useConversation";
+import { useMessage } from "./useMessage";
 
-import {
-  createChat,
-  setActiveChat,
-  renameChat,
-  deleteChat,
-  addUserMessage,
-  addAssistantMessage,
-  clearMessages,
-  setLoading,
-  setTyping,
-  removeLastAssistantMessage,
-  setMessageFeedback
-} from "../store/chatSlice";
 import { showSuccess } from "../utils/toast";
+
 export const useChat = () => {
-  const dispatch = useDispatch();
+  const {
+    conversations,
+    currentConversation,
+    setCurrentConversation,
+    createConversation,
+    renameConversation,
+    deleteConversation,
+  } = useConversation();
 
   const {
-    chats,
-    activeChatId,
+    messages,
     loading,
     typing,
-  } = useSelector((state) => state.chat);
-
-  // Current active chat
-  const activeChat =
-    chats.find((chat) => chat.id === activeChatId) || chats[0];
-
-  // Current messages
-  const messages = activeChat?.messages || [];
+    sendMessage,
+    loadMessages,
+    deleteMessage,
+    updateFeedback,
+  } = useMessage();
 
   /**
-   * Send Message
-   * (Temporary mock until backend integration)
+   * Create new conversation
    */
-  const sendMessage = async (text) => {
-    if (!text.trim()) return;
+  const newChat = async () => {
+    const conversation =
+      await createConversation();
 
-    dispatch(addUserMessage(text));
-
-    dispatch(setTyping(true));
-    dispatch(setLoading(true));
-
-    // Temporary fake AI response
-    setTimeout(() => {
-      dispatch(
-        addAssistantMessage(
-          `This is a demo response for:\n\n**${text}**\n\nBackend integration is coming next.`
-        )
-      );
-
-      dispatch(setTyping(false));
-      dispatch(setLoading(false));
-    }, 1000);
-  };
-
-  const retryLastResponse = () => {
-    const lastUser = [...messages]
-      .reverse()
-      .find((m) => m.role === "user");
-
-    if (!lastUser) return;
-    dispatch(removeLastAssistantMessage());
-    showSuccess("Regenerating response...");
-
-    dispatch(setTyping(true));
-    dispatch(setLoading(true));
-
-    // Mock regeneration
-    setTimeout(() => {
-      dispatch(
-        addAssistantMessage(
-          `🔄 Regenerated response for:\n\n**${lastUser.content}**`
-        )
-      );
-
-      dispatch(setTyping(false));
-      dispatch(setLoading(false));
-    }, 1000);
-  };
-
-  const setFeedback = (messageId, feedback) => {
-    dispatch(
-      setMessageFeedback({
-        chatId: activeChat.id,
-        messageId,
-        feedback,
-      })
+    showSuccess(
+      "Conversation created."
     );
-    if (feedback === "like")
-      showSuccess("Thanks for your feedback!");
 
-    if (feedback === "dislike")
-      showSuccess("We'll use your feedback to improve.");
+    return conversation;
   };
 
   /**
-   * Create New Chat
+   * Open conversation
    */
-  const newChat = () => {
-    dispatch(createChat());
-    showSuccess("New conversation created");
+  const openChat = (conversationId) => {
+    if (
+      currentConversation?._id ===
+      conversationId
+    ) {
+      return;
+    }
+
+    const conversation =
+      conversations.find(
+        (item) =>
+          item._id === conversationId
+      );
+
+    if (!conversation) {
+      return;
+    }
+
+    setCurrentConversation(
+      conversation
+    );
   };
 
   /**
-   * Switch Chat
+   * Rename conversation
    */
-  const openChat = (id) => {
-    dispatch(setActiveChat(id));
-  };
+  const updateChatTitle =
+    async (id, title) => {
+      await renameConversation(id, {
+        title,
+      });
+
+      showSuccess(
+        "Conversation renamed."
+      );
+    };
 
   /**
-   * Delete Chat
+   * Delete conversation
    */
-  const removeChat = (id) => {
-    dispatch(deleteChat(id));
-    showSuccess("Conversation deleted");
-  };
+  const removeChat =
+    async (id) => {
+      await deleteConversation(id);
+
+      showSuccess(
+        "Conversation deleted."
+      );
+    };
 
   /**
-   * Rename Chat
+   * Feedback wrapper
    */
-  const updateChatTitle = (id, title) => {
-    dispatch(renameChat({ id, title }));
-    showSuccess("Conversation renamed");
-  };
+  const setFeedback =
+    async (
+      messageId,
+      feedback
+    ) => {
+      await updateFeedback(
+        messageId,
+        feedback
+      );
+
+      showSuccess(
+        "Feedback saved."
+      );
+    };
 
   /**
-   * Clear Current Conversation
+   * Temporary placeholder.
+   * Will become "Clear Conversation"
+   * in a later phase.
    */
-  const clearChat = () => {
-    dispatch(clearMessages());
-  };
+  const clearChat = () => {};
+
+  /**
+   * Placeholder until AI regeneration
+   * is implemented.
+   */
+  const retryLastResponse =
+    () => {
+      showSuccess(
+        "Regenerate response coming soon."
+      );
+    };
 
   return {
-    // Current chat
-    activeChat,
+    /**
+     * Conversations
+     */
 
-    // Messages
+    chats: conversations,
+
+    activeChat:
+      currentConversation,
+
+    activeChatId:
+      currentConversation?._id,
+
+    /**
+     * Messages
+     */
+
     messages,
 
-    // Sidebar
-    chats,
-    activeChatId,
+    /**
+     * UI
+     */
 
-    // UI
     loading,
+
     typing,
 
-    // Actions
-    sendMessage,
+    /**
+     * Conversation Actions
+     */
+
     newChat,
+
     openChat,
-    removeChat,
+
     updateChatTitle,
-    clearChat,
+
+    removeChat,
+
+    /**
+     * Message Actions
+     */
+
+    sendMessage,
+
+    loadMessages,
+
+    deleteMessage,
+
+    setFeedback,
+
+    /**
+     * Temporary
+     */
+
     retryLastResponse,
-    setFeedback
+
+    clearChat,
   };
 };

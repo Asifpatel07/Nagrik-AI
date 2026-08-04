@@ -28,7 +28,7 @@ const AIResponseMarkdown = ({ children }) => {
         ),
 
         p: ({ children }) => (
-          <p className="leading-8 mb-4 text-slate-700">
+          <p className="leading-8">
             {children}
           </p>
         ),

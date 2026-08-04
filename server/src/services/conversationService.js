@@ -12,8 +12,8 @@ const createConversation = async (userId) => {
 const getConversations = async (userId) => {
   return await Conversation.find({
     user: userId,
-    archived: false,
-  }).sort({
+  })
+  .sort({
     lastMessageAt: -1,
   });
 };

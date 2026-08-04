@@ -51,6 +51,15 @@ const createMessage = async (
   conversation.lastMessage =
     payload.content;
 
+  if (
+    conversation.title === "New Conversation"
+  ) {
+    conversation.title =
+      payload.content.length > 40
+        ? payload.content.slice(0, 40) + "..."
+        : payload.content;
+  }
+
   conversation.lastMessageAt =
     new Date();
 

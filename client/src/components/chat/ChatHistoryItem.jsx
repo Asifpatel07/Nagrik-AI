@@ -56,7 +56,7 @@ const ChatHistoryItem = ({
       return;
     }
 
-    onRename(chat.id, value);
+    onRename(chat._id, value);
 
     setEditing(false);
   };
@@ -98,7 +98,7 @@ const ChatHistoryItem = ({
 
         <div
           className="flex-1 cursor-pointer p-4"
-          onClick={() => !editing && onOpen(chat.id)}
+          onClick={() => !editing && onOpen(chat._id)}
         >
           <div className="flex gap-3">
 
@@ -209,7 +209,7 @@ const ChatHistoryItem = ({
                     );
 
                     if (confirmed) {
-                      onDelete(chat.id);
+                      onDelete(chat._id);
                     }
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50"

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useChat } from "../../hooks/useChat";
 
 import {
   ChatSidebar,
@@ -12,6 +13,7 @@ import {
 const ChatLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const { newChat } = useChat();
   return (
     <section className="h-full overflow-hidden">
 
@@ -41,12 +43,7 @@ const ChatLayout = () => {
 
           <ChatHeader
             onMenuClick={() => setSidebarOpen(true)}
-            onNewChat={() => {
-              // TODO:
-              // Later this will dispatch(createConversation())
-
-              console.log("New Chat");
-            }}
+            onNewChat={newChat}
           />
 
           <div className="xl:hidden px-4 pt-4">

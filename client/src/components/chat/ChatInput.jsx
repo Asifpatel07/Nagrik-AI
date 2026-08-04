@@ -43,17 +43,23 @@ const ChatInput = () => {
 
     const text = message.trim();
 
-    if (!text || loading) return;
+    if (!text || loading) {
+      return;
+    }
 
-    await sendMessage(text);
+    try {
+      await sendMessage(text);
 
-    setMessage("");
+      setMessage("");
 
-    requestAnimationFrame(() => {
-      if (textareaRef.current) {
-        textareaRef.current.style.height = `${MIN_HEIGHT}px`;
-      }
-    });
+      requestAnimationFrame(() => {
+        if (textareaRef.current) {
+          textareaRef.current.style.height = `${MIN_HEIGHT}px`;
+        }
+      });
+    } catch (error) {
+      console.error("Failed to send message", error);
+    }
   };
 
   const handleKeyDown = (e) => {

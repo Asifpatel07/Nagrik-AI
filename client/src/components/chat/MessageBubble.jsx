@@ -143,7 +143,7 @@ const MessageBubble = ({ message, isLatestAssistant = false }) => {
 
               <button
                 onClick={() =>
-                  setFeedback(message.id, "like")
+                  setFeedback(message._id, "like")
                 }
                 className={`transition
 
@@ -165,7 +165,7 @@ const MessageBubble = ({ message, isLatestAssistant = false }) => {
 
               <button
                 onClick={() =>
-                  setFeedback(message.id, "dislike")
+                  setFeedback(message._id, "dislike")
                 }
                 className={`transition
 

@@ -24,15 +24,13 @@ const ChatMessages = () => {
           <AnimatePresence initial={false}>
 
             {messages.map((message, index) => {
-              const latestAssistantIndex = [...messages]
-                .map((m) => m.role)
-                .lastIndexOf("assistant");
               const isLatestAssistant =
                 message.role === "assistant" &&
                 index === latestAssistantIndex;
+
               return (
                 <motion.div
-                  key={message.id}
+                  key={message._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
