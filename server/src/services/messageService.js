@@ -1,6 +1,6 @@
 import Conversation from "../models/Conversation.js";
 import Message from "../models/Message.js";
-
+import ai from "../ai/index.js";
 import ApiError from "../utils/ApiError.js";
 
 const createMessage = async (
@@ -48,8 +48,27 @@ const createMessage = async (
       content: payload.content,
     });
 
+  const assistantReply =
+    await ai.generate([
+      {
+        role: "user",
+        content: payload.content,
+      },
+    ]);
+
+  const assistantMessage =
+    await Message.create({
+      conversation:
+        conversation._id,
+
+      role: "assistant",
+
+      content:
+        assistantReply,
+    });
+
   conversation.lastMessage =
-    payload.content;
+    assistantReply;
 
   if (
     conversation.title === "New Conversation"
@@ -63,11 +82,14 @@ const createMessage = async (
   conversation.lastMessageAt =
     new Date();
 
-  conversation.messageCount += 1;
+  conversation.messageCount += 2;
 
   await conversation.save();
 
-  return message;
+  return {
+    userMessage: message,
+    assistantMessage,
+  };
 };
 
 const getMessages = async (

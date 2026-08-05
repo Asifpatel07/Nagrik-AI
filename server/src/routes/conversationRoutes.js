@@ -26,7 +26,6 @@ router
 router
   .route("/:id")
   .get(getConversation)
-  .put(updateConversation)
   .patch(updateConversation)
   .delete(deleteConversation);
 

@@ -24,6 +24,10 @@ const ChatMessages = () => {
           <AnimatePresence initial={false}>
 
             {messages.map((message, index) => {
+              const latestAssistantIndex =
+              messages.findLastIndex(
+                (message) => message.role === "assistant"
+              );
               const isLatestAssistant =
                 message.role === "assistant" &&
                 index === latestAssistantIndex;
