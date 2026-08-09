@@ -13,7 +13,17 @@ const ChatMessages = () => {
   const bottomRef = useAutoScroll(
     messages.length + (typing ? 1 : 0)
   );
+  const latestAssistantIndex =
+    messages
+      .map((msg, index) =>
+        msg.role === "assistant"
+          ? index
+          : -1
+      )
+      .filter((index) => index !== -1)
+      .pop();
 
+  console.log(messages);
   return (
     <div className="flex-1 min-h-0 overflow-y-auto">
       {messages.length === 0 ? (
@@ -24,10 +34,7 @@ const ChatMessages = () => {
           <AnimatePresence initial={false}>
 
             {messages.map((message, index) => {
-              const latestAssistantIndex =
-              messages.findLastIndex(
-                (message) => message.role === "assistant"
-              );
+             
               const isLatestAssistant =
                 message.role === "assistant" &&
                 index === latestAssistantIndex;
@@ -49,7 +56,7 @@ const ChatMessages = () => {
 
           </AnimatePresence>
 
-          {typing && (
+          {false && (
             <motion.div
               initial={{
                 opacity: 0,

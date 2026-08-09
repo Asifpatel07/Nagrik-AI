@@ -12,7 +12,7 @@ const MIN_HEIGHT = 56;
 const MAX_HEIGHT = 180;
 
 const ChatInput = () => {
-  const { sendMessage, loading } = useChat();
+  const { sendMessage, loading, typing } = useChat();
 
   const [message, setMessage] = useState("");
 
@@ -112,7 +112,7 @@ const ChatInput = () => {
           {/* Send */}
           <button
             type="submit"
-            disabled={!message.trim() || loading}
+            disabled={!message.trim() || typing}
             aria-label="Send message"
             className={clsx(
               "w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200",
@@ -121,7 +121,7 @@ const ChatInput = () => {
                 : "bg-slate-200 text-slate-500 cursor-not-allowed"
             )}
           >
-            {loading ? (
+            {typing ? (
               <Loader2
                 size={20}
                 className="animate-spin"

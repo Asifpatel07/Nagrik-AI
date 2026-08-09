@@ -9,6 +9,9 @@ import {
   updateConversation,
   deleteConversation,
 } from "../controllers/conversationController.js";
+import streamMessage
+  from "../controllers/messageStreamController.js";
+
 import {
   createMessage,
   getMessages,
@@ -34,4 +37,8 @@ router
   .post(createMessage)
   .get(getMessages);
 
+router.post(
+  "/:id/messages/stream",
+  streamMessage
+);
 export default router;
